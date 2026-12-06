@@ -17,7 +17,6 @@ import json
 _LOG = logging.getLogger(__name__)
 
 
-
 class Commands ():
     """This class is used to define commands that can be send to the projector"""
 
@@ -53,6 +52,15 @@ class Commands ():
         Parameters.RELATIVE parameter to indicate that the value is a relative change instead of an absolute value"""
         LASER_BRIGHTNESS = "light_output_val" #Range: 0-1000
         IRIS_BRIGHTNESS = "iris_brightness" #Range Unknown, assumed to be 0-1000 based on the laser brightness command
+        CONTRAST = "contrast"
+        BRIGHTNESS = "brightness"
+        COLOR = "color"
+        HUE = "hue"
+        SHARPNESS = "sharpness"
+        BLANKING_TOP = "blanking --top"
+        BLANKING_BOTTOM = "blanking --bottom"
+        BLANKING_LEFT = "blanking --left"
+        BLANKING_RIGHT = "blanking --right"
 
     class Execute(StrEnum):
         """This class is used to define execute commands that can be send to the projector.
@@ -566,6 +574,9 @@ Please check if port {self.adcp_port} is the correct port and if the projector i
         except NameError as name_error:
             _LOG.error(name_error)
             raise NameError from name_error
-        except (Exception, ValueError, AttributeError) as error:
+        except ValueError as value_error:
+            _LOG.error(value_error)
+            raise ValueError from value_error
+        except (Exception, AttributeError) as error:
             _LOG.error(f"Failed to send ADCP command: {error}")
             raise Exception from error

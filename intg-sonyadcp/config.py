@@ -165,6 +165,24 @@ class UC2ADCP:
         enums.SimpleCommands.LASER_BRIGHTNESS_DOWN: f"{ADCP.Commands.Numeric.LASER_BRIGHTNESS} {ADCP.Parameters.RELATIVE} -10",
         enums.SimpleCommands.IRIS_BRIGHTNESS_UP: f"{ADCP.Commands.Numeric.IRIS_BRIGHTNESS} {ADCP.Parameters.RELATIVE} +10",
         enums.SimpleCommands.IRIS_BRIGHTNESS_DOWN: f"{ADCP.Commands.Numeric.IRIS_BRIGHTNESS} {ADCP.Parameters.RELATIVE} -10",
+        enums.SimpleCommands.CONTRAST_UP: f"{ADCP.Commands.Numeric.CONTRAST} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.CONTRAST_DOWN: f"{ADCP.Commands.Numeric.CONTRAST} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.BRIGHTNESS_UP: f"{ADCP.Commands.Numeric.BRIGHTNESS} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.BRIGHTNESS_DOWN: f"{ADCP.Commands.Numeric.BRIGHTNESS} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.COLOR_UP: f"{ADCP.Commands.Numeric.COLOR} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.COLOR_DOWN: f"{ADCP.Commands.Numeric.COLOR} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.HUE_UP: f"{ADCP.Commands.Numeric.HUE} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.HUE_DOWN: f"{ADCP.Commands.Numeric.HUE} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.SHARPNESS_UP: f"{ADCP.Commands.Numeric.SHARPNESS} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.SHARPNESS_DOWN: f"{ADCP.Commands.Numeric.SHARPNESS} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.BLANKING_TOP_UP: f"{ADCP.Commands.Numeric.BLANKING_TOP} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.BLANKING_TOP_DOWN: f"{ADCP.Commands.Numeric.BLANKING_TOP} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.BLANKING_BOTTOM_UP: f"{ADCP.Commands.Numeric.BLANKING_BOTTOM} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.BLANKING_BOTTOM_DOWN: f"{ADCP.Commands.Numeric.BLANKING_BOTTOM} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.BLANKING_LEFT_UP: f"{ADCP.Commands.Numeric.BLANKING_LEFT} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.BLANKING_LEFT_DOWN: f"{ADCP.Commands.Numeric.BLANKING_LEFT} {ADCP.Parameters.RELATIVE} -1",
+        enums.SimpleCommands.BLANKING_RIGHT_UP: f"{ADCP.Commands.Numeric.BLANKING_RIGHT} {ADCP.Parameters.RELATIVE} +1",
+        enums.SimpleCommands.BLANKING_RIGHT_DOWN: f"{ADCP.Commands.Numeric.BLANKING_RIGHT} {ADCP.Parameters.RELATIVE} -1",
         #Setting sensor commands
             #Query commands
             enums.SensorTypes.POWER_STATUS : ADCP.Commands.Query.POWER_STATUS,
@@ -230,7 +248,19 @@ class UC2ADCP:
         enums.SelectTypes.HDR_FORMAT : ADCP.Commands.Select.HDR,
         enums.SelectTypes.HDR_DYNAMIC_TONE_MAPPING : ADCP.Commands.Select.HDR_DYNAMIC_TONE_MAPPING, #only models never than xw6100/xw8100
         #Laser models
-        enums.SelectTypes.DYNAMIC_LIGHT_CONTROL : ADCP.Commands.Select.DYNAMIC_LIGHT_CONTROL
+        enums.SelectTypes.DYNAMIC_LIGHT_CONTROL : ADCP.Commands.Select.DYNAMIC_LIGHT_CONTROL,
+    #Numeric entity commands
+    enums.NumberTypes.LASER_BRIGHTNESS : ADCP.Commands.Numeric.LASER_BRIGHTNESS,
+    enums.NumberTypes.IRIS_BRIGHTNESS : ADCP.Commands.Numeric.IRIS_BRIGHTNESS,
+    enums.NumberTypes.CONTRAST : ADCP.Commands.Numeric.CONTRAST,
+    enums.NumberTypes.BRIGHTNESS : ADCP.Commands.Numeric.BRIGHTNESS,
+    enums.NumberTypes.COLOR : ADCP.Commands.Numeric.COLOR,
+    enums.NumberTypes.HUE : ADCP.Commands.Numeric.HUE,
+    enums.NumberTypes.SHARPNESS : ADCP.Commands.Numeric.SHARPNESS,
+    enums.NumberTypes.BLANKING_TOP : ADCP.Commands.Numeric.BLANKING_TOP,
+    enums.NumberTypes.BLANKING_BOTTOM : ADCP.Commands.Numeric.BLANKING_BOTTOM,
+    enums.NumberTypes.BLANKING_LEFT : ADCP.Commands.Numeric.BLANKING_LEFT,
+    enums.NumberTypes.BLANKING_RIGHT : ADCP.Commands.Numeric.BLANKING_RIGHT,
     }
 
     @staticmethod
@@ -710,6 +740,9 @@ class Devices:
                 # Select pattern: select-{type}-{device_id}
                 if entity_id.startswith("select-") and entity_id.count("-") >= 2:
                     return device_id
+                # Number pattern: number-{type}-{device_id}
+                if entity_id.startswith("number-") and entity_id.count("-") >= 2:
+                    return device_id
 
         return None
 
@@ -820,6 +853,7 @@ class Devices:
 
         sensor_types = enums.SensorTypes.get_all()
         select_types = enums.SelectTypes.get_all()
+        number_types = enums.NumberTypes.get_all()
 
         # Generate additional sensor entity data
         for sensor in sensor_types:
@@ -834,6 +868,13 @@ class Devices:
             select_name_de = i18n.Handler.localize(select, force_language=enums.Languages.GERMAN)
             Devices.__runtime_entity_data[f"{device_id}#select-{select}-id"] = f"select-{select}-{device_id}"
             Devices.__runtime_entity_data[f"{device_id}#select-{select}-name"] = {"en": f"{select_name_en} {name}", "de": f"{select_name_de} {name}"}
+
+        # Generate number entity data
+        for number_type in number_types:
+            number_name_en = i18n.Handler.localize(number_type, force_language=enums.Languages.ENGLISH)
+            number_name_de = i18n.Handler.localize(number_type, force_language=enums.Languages.GERMAN)
+            Devices.__runtime_entity_data[f"{device_id}#number-{number_type}-id"] = f"number-{number_type}-{device_id}"
+            Devices.__runtime_entity_data[f"{device_id}#number-{number_type}-name"] = {"en": f"{number_name_en} {name}", "de": f"{number_name_de} {name}"}
 
         _LOG.debug(f"Generated entity data for device {device_id}")
 

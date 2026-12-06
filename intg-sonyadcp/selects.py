@@ -153,11 +153,10 @@ and options to \"{i18n.Handler.localize(enums.Messages.TEMPORARILY_UNAVAILABLE)}
                 ucapi.select.Attributes.CURRENT_OPTION: current_option_localized
                 }
 
-    #BUG WORKAROUND Always send DeviceStates.CONNECTED when updating select entity attributes
-    await driver.api.set_device_state(ucapi.DeviceStates.CONNECTED)
-
     try:
-        driver.api.available_entities.update_attributes(select_id, attributes)
+        api_update_attributes = driver.api.configured_entities.update_attributes(select_id, attributes)
+        if not api_update_attributes:
+            driver.api.available_entities.update_attributes(select_id, attributes)
     except Exception as e:
         error_msg = str(e)
         _LOG.error(f"Error while updating attributes for select entity {select_id}")
@@ -225,7 +224,8 @@ async def cmd_handler(entity: ucapi.Select, cmd_id: str, params: dict[str, Any] 
     setting = "-".join(parts[1:next(i for i, p in enumerate(parts) if i > 0 and p.isupper())]) if (parts := entity.id.split("-"))[0] == "select" else None
     device_id = entity.id.replace(f"select-{setting}","").removeprefix("-")
 
-    cycle = True #https://github.com/unfoldedcircle/core-api/blob/0cb10a6066eba1abc26b687d1d0e41bea7f3efd7/doc/entities/entity_select.md?plain=1#L137
+    cycle = True #https://github.com/unfoldedcircle/core-api/blob/main/doc/entities/entity_select.md?plain=1#L137
+
     if params:
         try:
             if params["cycle"] == "false":

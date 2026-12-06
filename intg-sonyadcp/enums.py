@@ -117,6 +117,24 @@ class SimpleCommands (StrEnum):
     LASER_BRIGHTNESS_DOWN =                                     "LASER_DIM_DOWN"
     IRIS_BRIGHTNESS_UP =                                        "IRIS_BRIGHTNESS_UP"
     IRIS_BRIGHTNESS_DOWN =                                      "IRIS_BRIGHTNESS_DOWN"
+    CONTRAST_UP =                                               "CONTRAST_UP"
+    CONTRAST_DOWN =                                             "CONTRAST_DOWN"
+    BRIGHTNESS_UP =                                             "BRIGHTNESS_UP"
+    BRIGHTNESS_DOWN =                                           "BRIGHTNESS_DOWN"
+    COLOR_UP =                                                  "COLOR_UP"
+    COLOR_DOWN =                                                "COLOR_DOWN"
+    HUE_UP =                                                    "HUE_UP"
+    HUE_DOWN =                                                  "HUE_DOWN"
+    SHARPNESS_UP =                                              "SHARPNESS_UP"
+    SHARPNESS_DOWN =                                            "SHARPNESS_DOWN"
+    BLANKING_TOP_UP =                                           "BLANKING_TOP_UP"
+    BLANKING_TOP_DOWN =                                         "BLANKING_TOP_DOWN"
+    BLANKING_BOTTOM_UP =                                        "BLANKING_BOTTOM_UP"
+    BLANKING_BOTTOM_DOWN =                                      "BLANKING_BOTTOM_DOWN"
+    BLANKING_LEFT_UP =                                          "BLANKING_LEFT_UP"
+    BLANKING_LEFT_DOWN =                                        "BLANKING_LEFT_DOWN"
+    BLANKING_RIGHT_UP =                                         "BLANKING_RIGHT_UP"
+    BLANKING_RIGHT_DOWN =                                       "BLANKING_RIGHT_DOWN"
     LAMP_CONTROL_LOW =                                          "LAMP_CONTROL_LOW"
     LAMP_CONTROL_HIGH =                                         "LAMP_CONTROL_HIGH"
     MENU_POSITION_BOTTOM_LEFT =                                 "MENU_POS_BOTTOM_LEFT"
@@ -127,6 +145,7 @@ class SimpleCommands (StrEnum):
     UPDATE_VIDEO_INFO =                                         "UPDATE_VIDEO_INFO"
     UPDATE_HEALTH_STATUS =                                      "UPDATE_HEALTH_STATUS"
     UPDATE_ALL_SENSORS =                                        "UPDATE_ALL_SENSORS"
+    UPDATE_ALL_NUMBERS =                                        "UPDATE_ALL_NUMBERS"
     UPDATE_SELECT_OPTIONS =                                     "UPDATE_SELECT_OPTION"
 
 class SensorVideoSignalTypes (StrEnum):
@@ -227,3 +246,22 @@ class SelectTypes (StrEnum):
         values = [member for member in SelectTypes]
 
         return values
+
+class NumberTypes (StrEnum):
+    """Defines all numeric settings that can be set with number entities"""
+    LASER_BRIGHTNESS = "laser-brightness"
+    IRIS_BRIGHTNESS = "iris-brightness"
+    CONTRAST = "contrast"
+    BRIGHTNESS = "brightness"
+    COLOR = "color"
+    HUE = "hue"
+    SHARPNESS = "sharpness"
+    BLANKING_TOP = "blanking --top"
+    BLANKING_BOTTOM = "blanking --bottom"
+    BLANKING_LEFT = "blanking --left"
+    BLANKING_RIGHT = "blanking --right"
+
+    @staticmethod
+    def get_all():
+        """Get a list of all number types defined in this class"""
+        return [member for member in NumberTypes]

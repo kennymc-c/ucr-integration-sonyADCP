@@ -19,7 +19,7 @@ class Strings:
 
         settings = {
             enums.Messages.REMOTE: "Remote",
-            #Sensor+Selects
+            #Sensor+Selects+Numbers
             enums.SensorTypes.INPUT: "Input",
             enums.SensorTypes.PICTURE_MUTING: "Video Muting",
             enums.SensorTypes.BLANKING: "Blanking",
@@ -37,6 +37,8 @@ class Strings:
             enums.SensorTypes.GAMMA: "Gamma Correction",
             enums.SensorTypes.CONTRAST_ENHANCER: "Contrast Enhancer/Dynamic HDR Enhancer",
             enums.SensorTypes.MODE_2D_3D: "2D/3D Mode",
+            enums.SensorTypes.LASER_BRIGHTNESS: "Laser Brightness",
+            enums.SensorTypes.IRIS_BRIGHTNESS: "Iris Brightness",
             #Sensor Only
             enums.SensorTypes.VIDEO_SIGNAL: "Video Signal",
             enums.SensorTypes.TEMPERATURE: "Temperature",
@@ -46,13 +48,21 @@ class Strings:
             enums.SensorTypes.PICTURE_POSITION: "Picture Position",
             enums.SensorTypes.HDR_STATUS: "HDR Status",
             enums.SensorTypes.FORMAT_3D: "3D Format",
-            enums.SensorTypes.LASER_BRIGHTNESS: "Laser Brightness",
-            enums.SensorTypes.IRIS_BRIGHTNESS: "Iris Brightness",
             #Select Only
             enums.SelectTypes.POWER: "Power State",
             enums.SelectTypes.PICTURE_POSITION_SELECT: "Picture Position Select",
             enums.SelectTypes.PICTURE_POSITION_SAVE: "Picture Position Save",
             enums.SelectTypes.HDR_FORMAT: "HDR Format",
+            #Numbers Only
+            enums.NumberTypes.CONTRAST: "Contrast",
+            enums.NumberTypes.BRIGHTNESS: "Brightness",
+            enums.NumberTypes.COLOR: "Color",
+            enums.NumberTypes.HUE: "Hue",
+            enums.NumberTypes.SHARPNESS: "Sharpness",
+            enums.NumberTypes.BLANKING_TOP: "Blanking Top",
+            enums.NumberTypes.BLANKING_BOTTOM: "Blanking Bottom",
+            enums.NumberTypes.BLANKING_LEFT: "Blanking Left",
+            enums.NumberTypes.BLANKING_RIGHT: "Blanking Right",
         }
 
         messages = {
@@ -214,7 +224,7 @@ class Strings:
 
         settings = {
             enums.Messages.REMOTE: "Fernbedienung",
-            #Sensor+Selects
+            #Sensor+Selects+Numbers
             enums.SensorTypes.INPUT: "Eingang",
             enums.SensorTypes.PICTURE_MUTING: "Video Ausschalten",
             enums.SensorTypes.BLANKING: "Blanking",
@@ -232,6 +242,8 @@ class Strings:
             enums.SensorTypes.GAMMA: "Gammakorrektur",
             enums.SensorTypes.CONTRAST_ENHANCER: "Kontrastverstärker/Dynamischer HDR-Verstärker",
             enums.SensorTypes.MODE_2D_3D: "2D/3D Modus",
+            enums.SensorTypes.LASER_BRIGHTNESS: "Laser-Helligkeit",
+            enums.SensorTypes.IRIS_BRIGHTNESS: "Iris-Helligkeit",
             #Sensor Only
             enums.SensorTypes.VIDEO_SIGNAL: "Videosignal",
             enums.SensorTypes.TEMPERATURE: "Temperatur",
@@ -241,13 +253,21 @@ class Strings:
             enums.SensorTypes.PICTURE_POSITION: "Bildposition",
             enums.SensorTypes.HDR_STATUS: "HDR-Status",
             enums.SensorTypes.FORMAT_3D: "3D-Format",
-            enums.SensorTypes.LASER_BRIGHTNESS: "Laser-Helligkeit",
-            enums.SensorTypes.IRIS_BRIGHTNESS: "Iris-Helligkeit",
             #Select Only
             enums.SelectTypes.POWER: "Betriebsstatus",
             enums.SelectTypes.PICTURE_POSITION_SELECT: "Bildposition Auswählen",
             enums.SelectTypes.PICTURE_POSITION_SAVE: "Bildposition Speichern",
             enums.SelectTypes.HDR_FORMAT: "HDR-Format",
+            #Numbers Only
+            enums.NumberTypes.CONTRAST: "Kontrast",
+            enums.NumberTypes.BRIGHTNESS: "Helligkeit",
+            enums.NumberTypes.COLOR: "Farbe",
+            enums.NumberTypes.HUE: "Farbton",
+            enums.NumberTypes.SHARPNESS: "Schärfe",
+            enums.NumberTypes.BLANKING_TOP: "Blanking Oben",
+            enums.NumberTypes.BLANKING_BOTTOM: "Blanking Unten",
+            enums.NumberTypes.BLANKING_LEFT: "Blanking Links",
+            enums.NumberTypes.BLANKING_RIGHT: "Blanking Rechts",
         }
 
         messages = {

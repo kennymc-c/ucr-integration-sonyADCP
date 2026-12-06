@@ -98,7 +98,7 @@ Please note that when running this integration on the remote the power/mute/inpu
   - Use command sequences in the activity editor instead of creating a macro for each sequence. All command names have to be in upper case and separated by a comma
   - Support for repeat, delay and hold
     - Hold just repeats the command continuously for the given hold time. There is no native hold function for the ADCP protocol as with some ir devices to activate additional functions
-- Sensors
+- Sensor
   - Power Status
   - Input
   - Picture Muting
@@ -132,12 +132,11 @@ Please note that when running this integration on the remote the power/mute/inpu
       - Use the `UPDATE_VIDEO_INFO` simple command to update the video signal sensor manually
   - Some sensors are only available if the setting is supported by your model
   - Each sensor will be updated every time a corresponding command is triggered
-  - All sensors will be updated when the projector is powered on or off or when a send command/send command sequence command from the remote entity has been received
+  - All sensors will be updated when the projector is powered on or off or when a _send command/send command sequence_ command from the remote entity has been received
     - Use the `UPDATE_ALL_SENSORS` simple command to update all sensors manually
   - All health sensors (light, temperature, system status) will be updated every time the projector is powered on or off by the remote and automatically every 30 minutes (can be changed in the advanced setup) while the projector is powered on and the remote is not in sleep/standby mode or the integration is disconnected
     - Use the `UPDATE_HEALTH_STATUS` simple command to update all health sensors manually
-  - Sensors for laser dimming and lens control are not included as their current values can't be polled through ADCP
-- Select
+- Select _(requires firmware 2.8.3)_
   - Power
   - Input
   - Picture Muting
@@ -160,8 +159,20 @@ Please note that when running this integration on the remote the power/mute/inpu
   - Gamma
   - Some select entities are only available if the setting is supported by your model
   - Available and current options will be updated when the projector is powered on or off, the input is changed or muted or when a send command/send command sequence command from the remote entity has been received
-  - All select entities will be updated when the projector is powered on or off or when a send command/send command sequence command from the remote entity has been received
+  - All select entities will be updated when the projector is powered on or off or when a _send command/send command sequence_ command from the remote entity has been received
     - Use the `UPDATE_SELECT_OPTION` simple command to update the sensor manually
+- Number _(requires firmware 2.13.0)_
+  - Laser Brightness
+  - Iris Brightness
+  - Contrast
+  - Brightness
+  - Color
+  - Hue
+  - Sharpness
+  - Blanking Adjustment Top/Bottom/Left/Right
+  - Some number entities are only available if the setting is supported by your model
+  - All number entities will be updated when the projector is powered on or off or when a _send command/send command sequence_ command from the remote entity has been received
+    - Use the `UPDATE_ALL_NUMBERS` simple command to update all number entities manually
 
 ## Commands & attributes
 
@@ -200,6 +211,16 @@ Please note that when running this integration on the remote the power/mute/inpu
   - On, Off, Auto, HDR10, HDR Ref, HLG
 - HDR Dynamic Tone Mapping* ***
   - Mode 1, 2, 3, Off
+- Contrast*
+  - Up, Down
+- Brightness*
+  - Up, Down
+- Color*
+  - Up, Down
+- Hue*
+  - Up, Down
+- Sharpness*
+  - Up, Down
 - Dynamic Iris/Light Source Control* ***
   - Off, Full, Limited
 - Contrast / Dynamic HDR Enhancer* ** ***
@@ -220,6 +241,8 @@ Please note that when running this integration on the remote the power/mute/inpu
   - On, Off
 - Blanking
   - On, Off, Toggle
+- Blanking Adjustment*
+  - Top, Bottom, Left, Right
 - Picture Muting
   - On, Off, Toggle
 - Menu Position
@@ -231,7 +254,7 @@ Please note that when running this integration on the remote the power/mute/inpu
 - Update all sensors, health sensors, video signal sensors
   - These commands can be used in macros or command sequences, for example together with commands of your media playback devices where the video signal may get changed or updated (e.g. play, pause, enter/select)
 
-\* _Only works if a video signal is present at the input_ \
+\* _Only works if a video signal is present at the input or a specific mode is enabled_ \
 \** _May not work work with all video signals. Please refer to Sony's user manual_ \
 \*** _May not work on certain projector models that do not support this mode/feature. Please refer to Sony's user manual_
 
@@ -288,7 +311,7 @@ All health sensor data (light source timer, temperature and error/warning) will 
 
 #### Limitations / Disclaimer
 
-_⚠️ This requires firmware version 1.9.2 or newer and 2.8.3 to support select entities. Installing firmware versions above 1.7.14 for Remote Two currently need beta updates to be enabled._
+_⚠️ This requires firmware version 1.9.2 or newer. Installing firmware versions above 1.7.14 for Remote Two currently need beta updates to be enabled._
 
 #### 1 - Download integration driver
 

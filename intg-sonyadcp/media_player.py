@@ -81,6 +81,14 @@ async def cmd_handler(entity: ucapi.MediaPlayer, cmd_id: str, _params: dict[str,
         return ucapi.StatusCodes.NOT_IMPLEMENTED
     except (ConnectionError, ConnectionRefusedError, ConnectionResetError):
         return ucapi.StatusCodes.SERVER_ERROR
+    except ValueError as e:
+        if projector.is_numeric_simple_command(cmd_id):
+            _LOG.info(f"Probably reached the minimum or maximum value for command {cmd_id}")
+            return ucapi.StatusCodes.OK
+        error = str(e)
+        if error:
+            _LOG.error(f"Failed to send command {cmd_id}: {error}")
+        return ucapi.StatusCodes.BAD_REQUEST
     except Exception as e:
         error = str(e)
         if error:

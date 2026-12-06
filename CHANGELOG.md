@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-06
+
+### Added
+
+- Added number entities for laser/iris brightness, contrast, brightness, color, hue, sharpness and blanking adjustment (top/bottom/left/right)
+  - Requires firmware 2.13.0
+  - These entities can be used with the number widget in activities to adjust the value using a slider or a stepper
+  - Iris brightness range is assumed to be the same as laser brightness as this hasn't been tested on a lamp model wth an iris. If any issues occur please create an issue
+- Added up/down simple commands for contrast, brightness, color, hue, sharpness and blanking adjustment (top/bottom/left/right)
+- Added a percentage (%) unit to the laser & iris brightness sensors
+
+### Fixed
+
+- Fixed advanced reconfiguration setup failing
+
+### Changed
+
+- Removed workarounds for entities shown as unavailable after the integration reconnects/restart or select entity attributes not updating
+  - These issues couldn't be reproduced anymore with firmware 2.14.0
+  - This will also speed up the integration restart/reconnection process and declutter log messages coming form the integration api
+  - If you still experience these issues with firmware versions >= 2.14.0 please create a GitHub issue
+- ADCP value response errors for ADCP numeric commands (e.g. laser/iris brightness) will no longer be handled as an error on the remote as this usually happens when you reached the minimum or maximum value. A info log message will be used instead
+- Updated ucapi to 0.8.0
+- Using arm64 native runner for a faster build workflow
+- Updated actions in build workflow
+- Updated pyinstaller build image to 0.8.0
+- Pinned action versions in build workflow
+
 ## [1.6.1] - 2026-06-12
 
 ### Added

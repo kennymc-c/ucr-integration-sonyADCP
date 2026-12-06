@@ -13,11 +13,11 @@ import media_player
 import remote
 import sensor
 import selects
+import number
 import adcp as ADCP
 import enums
 
 _LOG = logging.getLogger(__name__)
-
 
 
 def projector_def(device_id:str = None):
@@ -144,6 +144,22 @@ async def get_setting_options(device_id: str, setting: str):
     return options
 
 
+def is_numeric_simple_command(command: str) -> bool:
+    """Return whether a command is a mapped numeric simple command."""
+    if command not in (simple_command.value for simple_command in enums.SimpleCommands):
+        return False
+
+    try:
+        adcp_command = config.UC2ADCP.get(command)
+    except KeyError:
+        return False
+
+    return any(
+        adcp_command.startswith(f"{numeric_command.value} ")
+        for numeric_command in ADCP.Commands.Numeric
+    )
+
+
 
 async def send_cmd(device_id: str, cmd_name: str | dict, params = None):
     """Send a command to the projector and raise an exception if it fails"""
@@ -233,6 +249,12 @@ async def send_cmd(device_id: str, cmd_name: str | dict, params = None):
             except Exception:
                 raise
 
+        elif cmd_name == enums.SimpleCommands.UPDATE_ALL_NUMBERS:
+            try:
+                await number.update_all_numbers(device_id)
+            except Exception:
+                raise
+
         elif cmd_name == enums.SimpleCommands.UPDATE_SELECT_OPTIONS:
             try:
                 await selects.update_all_selects(device_id)
@@ -300,25 +322,34 @@ async def update_attributes(device_id:str , cmd_name:str|dict, params:dict = Non
                 await remote.update_attributes(device_id)
                 await sensor.update_all_sensors(device_id)
                 await selects.update_all_selects(device_id)
+                await number.update_all_numbers(device_id)
             case enums.SensorTypes.INPUT:
                 await driver.asyncio.sleep(2)  # Wait 2 seconds for the projector to report the correct signal info after HDMI handshake
                 await media_player.update_attributes(device_id)
                 await sensor.update_all_sensors(device_id)
                 await selects.update_all_selects(device_id)
+                await number.update_all_numbers(device_id)
             case enums.SensorTypes.PICTURE_MUTING:
                 await media_player.update_attributes(device_id)
                 await sensor.update_video(device_id)
+            case enums.SensorTypes.BLANKING | enums.SelectTypes.BLANKING:
+                await number.update_blanking_numbers(device_id)
             case enums.SensorTypes.HDR_STATUS | enums.SelectTypes.HDR_FORMAT | enums.SensorTypes.PICTURE_PRESET:
                 await sensor.update_setting(device_id, enums.SensorTypes.GAMMA)
                 await sensor.update_setting(device_id, enums.SensorTypes.COLOR_SPACE)
                 await sensor.update_setting(device_id, enums.SensorTypes.CONTRAST_ENHANCER)
                 await sensor.update_setting(device_id, enums.SensorTypes.HDR_DYNAMIC_TONE_MAPPING)
+                await number.update_attributes(device_id, enums.NumberTypes.LASER_BRIGHTNESS)
+                await number.update_attributes(device_id, enums.NumberTypes.IRIS_BRIGHTNESS)
+                await number.update_attributes(device_id, enums.NumberTypes.CONTRAST)
+                await number.update_attributes(device_id, enums.NumberTypes.BRIGHTNESS)
+                await number.update_attributes(device_id, enums.NumberTypes.COLOR)
+                await number.update_attributes(device_id, enums.NumberTypes.HUE)
+                await number.update_attributes(device_id, enums.NumberTypes.SHARPNESS)
                 await selects.update_attributes(device_id, enums.SensorTypes.GAMMA)
                 await selects.update_attributes(device_id, enums.SensorTypes.COLOR_SPACE)
                 await selects.update_attributes(device_id, enums.SensorTypes.CONTRAST_ENHANCER)
                 await selects.update_attributes(device_id, enums.SensorTypes.HDR_DYNAMIC_TONE_MAPPING)
-                await selects.update_attributes(device_id, enums.SensorTypes.LASER_BRIGHTNESS)
-                await selects.update_attributes(device_id, enums.SensorTypes.IRIS_BRIGHTNESS)
             case enums.SelectTypes.PICTURE_POSITION_SAVE | enums.SelectTypes.PICTURE_POSITION_SELECT:
                 await sensor.update_setting(device_id, enums.SensorTypes.PICTURE_POSITION)
                 await selects.update_attributes(device_id, enums.SelectTypes.PICTURE_POSITION_SELECT)
@@ -455,29 +486,58 @@ Updating all attributes of all entities to reflect potential changes from this c
                     setting_name = enums.SensorTypes.IRIS_BRIGHTNESS
                 case _ if simple_command.startswith("MUTING"):
                     setting_name = enums.SensorTypes.PICTURE_MUTING
-                case _ if simple_command.startswith("BLANKING"):
+                case _ if simple_command.startswith("BLANKING") and not \
+                    simple_command.startswith("BLANKING_TOP") and not simple_command.startswith("BLANKING_BOTTOM") \
+                    and not simple_command.startswith("BLANKING_LEFT") and not simple_command.startswith("BLANKING_RIGHT"):
                     setting_name = enums.SensorTypes.BLANKING
+                case _ if simple_command.startswith("BLANKING_TOP"):
+                    setting_name = enums.NumberTypes.BLANKING_TOP
+                case _ if simple_command.startswith("BLANKING_BOTTOM"):
+                    setting_name = enums.NumberTypes.BLANKING_BOTTOM
+                case _ if simple_command.startswith("BLANKING_LEFT"):
+                    setting_name = enums.NumberTypes.BLANKING_LEFT
+                case _ if simple_command.startswith("BLANKING_RIGHT"):
+                    setting_name = enums.NumberTypes.BLANKING_RIGHT
+                case _ if simple_command.startswith("CONTRAST"):
+                    setting_name = enums.NumberTypes.CONTRAST
+                case _ if simple_command.startswith("BRIGHTNESS"):
+                    setting_name = enums.NumberTypes.BRIGHTNESS
+                case _ if simple_command.startswith("COLOR"):
+                    setting_name = enums.NumberTypes.COLOR
+                case _ if simple_command.startswith("HUE"):
+                    setting_name = enums.NumberTypes.HUE
+                case _ if simple_command.startswith("SHARPNESS"):
+                    setting_name = enums.NumberTypes.SHARPNESS
                 case _:
                     _LOG.debug(f"Command \"{simple_command}\" has no associated entity attributes, sensors or select entities to update")
                     return
 
             if setting_name != "":
                 try:
-                    await sensor.update_setting(device_id, setting_name)
-                    await selects.update_attributes(device_id, setting_name)
+                    if setting_name in enums.SensorTypes.get_all():
+                        await sensor.update_setting(device_id, setting_name)
+                    if setting_name in enums.SelectTypes.get_all():
+                        await selects.update_attributes(device_id, setting_name)
+                    if setting_name in enums.NumberTypes.get_all():
+                        await number.update_attributes(device_id, setting_name)
+                    if setting_name == enums.SensorTypes.BLANKING:
+                        await number.update_blanking_numbers(device_id)
                     if setting_name in (enums.SensorTypes.HDR_STATUS, enums.SensorTypes.PICTURE_PRESET):
                         await sensor.update_setting(device_id, enums.SensorTypes.GAMMA)
                         await sensor.update_setting(device_id, enums.SensorTypes.COLOR_SPACE)
                         await sensor.update_setting(device_id, enums.SensorTypes.CONTRAST_ENHANCER)
                         await sensor.update_setting(device_id, enums.SensorTypes.HDR_DYNAMIC_TONE_MAPPING)
-                        await sensor.update_setting(device_id, enums.SensorTypes.LASER_BRIGHTNESS)
-                        await sensor.update_setting(device_id, enums.SensorTypes.IRIS_BRIGHTNESS)
+                        await number.update_attributes(device_id, enums.NumberTypes.LASER_BRIGHTNESS)
+                        await number.update_attributes(device_id, enums.NumberTypes.IRIS_BRIGHTNESS)
+                        await number.update_attributes(device_id, enums.NumberTypes.CONTRAST)
+                        await number.update_attributes(device_id, enums.NumberTypes.BRIGHTNESS)
+                        await number.update_attributes(device_id, enums.NumberTypes.COLOR)
+                        await number.update_attributes(device_id, enums.NumberTypes.HUE)
+                        await number.update_attributes(device_id, enums.NumberTypes.SHARPNESS)
                         await selects.update_attributes(device_id, enums.SensorTypes.GAMMA)
                         await selects.update_attributes(device_id, enums.SensorTypes.COLOR_SPACE)
                         await selects.update_attributes(device_id, enums.SensorTypes.CONTRAST_ENHANCER)
                         await selects.update_attributes(device_id, enums.SensorTypes.HDR_DYNAMIC_TONE_MAPPING)
-                        await selects.update_attributes(device_id, enums.SensorTypes.LASER_BRIGHTNESS)
-                        await selects.update_attributes(device_id, enums.SensorTypes.IRIS_BRIGHTNESS)
                 except Exception:
                     raise
 

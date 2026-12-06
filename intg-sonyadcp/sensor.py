@@ -56,6 +56,10 @@ async def add(device_id: str, sensor_type: str):
         else:
             if sensor_type == enums.SensorTypes.TEMPERATURE:
                 sensor_device_class = ucapi.sensor.DeviceClasses.TEMPERATURE
+            elif sensor_type == enums.SensorTypes.LASER_BRIGHTNESS:
+                sensor_device_class = ucapi.sensor.DeviceClasses.CUSTOM
+                sensor_attributes.update({ucapi.sensor.Attributes.UNIT: "%"})
+                sensor_options = {ucapi.sensor.Options.CUSTOM_UNIT: "%"}
             else:
                 sensor_device_class = ucapi.sensor.DeviceClasses.CUSTOM
 
@@ -358,7 +362,7 @@ async def update_video(device_id: str):
 
 
 
-async def update_setting(device_id: str, setting: str):
+async def update_setting(device_id: str, setting: str) -> str | None:
     """Function to update setting sensor entity attributes for the given setting.
     Only updates the value attribute if the value has changed since the last update to avoid unnecessary updates.
 
@@ -486,6 +490,8 @@ and value to \"{i18n.Handler.localize(enums.Messages.TEMPORARILY_UNAVAILABLE)}\"
             raise Exception(f"Error while updating sensor value for {sensor_id}") from e
 
         _LOG.info(f"Updated {setting} for {sensor_id} sensor value to " + str(current_value_localized))
+
+    return current_value
 
 
 

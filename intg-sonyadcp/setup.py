@@ -15,6 +15,7 @@ import media_player
 import remote
 import sensor
 import selects
+import number
 import adcp as ADCP
 import enums
 
@@ -530,7 +531,8 @@ async def handle_response_advanced(msg: ucapi.UserDataResponse) -> ucapi.SetupAc
     except ValueError:
         device_id = None
 
-    ip = msg.input_values["ip"]
+    # The advanced settings form has no IP field; it is set during basic setup.
+    ip = config.Devices.get(device_id, config.DevicesKeys.IP) if device_id is not None else None
     adcp_port = int(msg.input_values["adcp_port"])
     adcp_timeout = int(msg.input_values["adcp_timeout"])
     sdap_port = int(msg.input_values["sdap_port"])
@@ -844,6 +846,9 @@ async def complete_setup(device_id:str = None, skip_entities:bool = False) -> uc
 
         for select_type in enums.SelectTypes.get_all():
             await selects.add(device_id, select_type)
+
+        for number_type in enums.NumberTypes.get_all():
+            await number.add(device_id, number_type)
 
     if config.Setup.get(config.Setup.Keys.SETUP_RECONFIGURE) is True:
         #During the initial setup all needed pollers tasks will be started with the subscribe entities event when they get added as configured entities on the remote

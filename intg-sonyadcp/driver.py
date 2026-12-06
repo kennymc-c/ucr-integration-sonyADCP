@@ -15,6 +15,7 @@ import media_player
 import remote
 import sensor
 import selects
+import number
 import i18n
 import enums
 
@@ -65,6 +66,13 @@ async def add_available_entities():
         for select_type in enums.SelectTypes.get_all():
             await selects.add(device_id, select_type)
 
+        for number_type in enums.NumberTypes.get_all():
+            number_id = config.Devices.get(device_id=device_id, key=f"number-{number_type}-id")
+            if api.available_entities.contains(number_id):
+                _LOG.debug(f"Projector {number_type} number entity with id {number_id} is already available")
+            else:
+                await number.add(device_id, number_type)
+
 
 
 @api.listens_to(ucapi.Events.CONNECT)
@@ -99,7 +107,14 @@ async def on_client_connect(websocket) -> None:
     Websocket client connect notification from Remote.
     """
     _LOG.debug("Remote websocket client connected to this integration websockets server")
-    _LOG.debug("There are currently %d websocket clients connected to this integration websockets server", int(api.client_count))
+
+    client_count = int(api.client_count)
+    if client_count == 1:
+        _LOG.debug("There currently is 1 websocket client connected to this integration websockets server")
+    if client_count > 0:
+        _LOG.debug("There are currently %d websocket clients connected to this integration websockets server", client_count)
+    else:
+        _LOG.debug("No other websocket clients are currently connected to this integration websockets server")
 
     # Set the language for messages only once
     global _LANGUAGE_INITIALIZED
@@ -128,9 +143,12 @@ async def on_client_disconnect() -> None:
     Websocket client disconnect notification from the Remote.
     """
     _LOG.debug("Remote websocket client disconnected from this integration websockets server")
+
     client_count = int(api.client_count)
+    if client_count == 1:
+        _LOG.debug("There currently is 1 remaining websocket client connected to this integration websockets server")
     if client_count > 0:
-        _LOG.debug("There are currently %d websocket clients connected to this integration websockets server", client_count)
+        _LOG.debug("There are currently %d remaining websocket clients connected to this integration websockets server", client_count)
     else:
         _LOG.debug("No other websocket clients are currently connected to this integration websockets server")
 
@@ -219,13 +237,16 @@ async def on_subscribe_entities(entity_ids: list[str]) -> None:
                             sensor_id = config.Devices.get(device_id=device_id, key=f"sensor-{sensor_type}-id")
                             if sensor_id in entity_ids:
                                 await sensor.update_setting(device_id, sensor_type)
-                                await asyncio.sleep(0.3) #WORKAROUND for random unavailable entities
 
                     for select_type in enums.SelectTypes.get_all():
                         select_id = config.Devices.get(device_id=device_id, key=f"select-{select_type}-id")
                         if select_id in entity_ids:
                             await selects.update_attributes(device_id, select_type)
-                            await asyncio.sleep(0.3) #WORKAROUND for random unavailable entities
+
+                    for number_type in enums.NumberTypes.get_all():
+                        number_id = config.Devices.get(device_id=device_id, key=f"number-{number_type}-id")
+                        if number_id in entity_ids:
+                            await number.update_attributes(device_id, number_type)
 
             except OSError as e:
                 _LOG.critical(e)
@@ -286,6 +307,12 @@ async def on_unsubscribe_entities(entity_ids: list[str]) -> None:
                         await selects.remove(device_id=device_id, select_type=select_type)
                         break
 
+                for number_type in enums.NumberTypes.get_all():
+                    number_id = config.Devices.get(device_id=device_id, key=f"number-{number_type}-id")
+                    if number_id == entity_id:
+                        await number.remove(device_id=device_id, number_type=number_type)
+                        break
+
             health_sensor_entity_ids = []
             for sensor_type in enums.SensorHealthPollerTypes.get_all():
                 sensor_id = config.Devices.get(device_id=device_id, key=f"sensor-{sensor_type}-id")
@@ -315,6 +342,7 @@ def setup_logger():
     logging.getLogger("remote").setLevel(level)
     logging.getLogger("sensor").setLevel(level)
     logging.getLogger("selects").setLevel(level)
+    logging.getLogger("number").setLevel(level)
     logging.getLogger("i18n").setLevel(level)
 
 
